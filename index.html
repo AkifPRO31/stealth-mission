@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>STEALTH-MİSSİON ONLINE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#000;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:monospace;overscroll-behavior-y:contain;}
+canvas{display:block;}
+#hud{position:fixed;top:0;left:0;right:0;z-index:10;pointer-events:none;padding:5px 7px;display:flex;gap:5px;flex-wrap:wrap;}
+.hb{background:rgba(0,0,0,.65);padding:4px 8px;border:1px solid rgba(255,255,255,.12);border-radius:3px;}
+.hl{font-size:7px;color:rgba(255,255,255,.4);letter-spacing:1px;}
+.hv{font-size:11px;font-weight:700;color:#f0c040;}
+#msg{position:fixed;top:50px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#f0c040;padding:6px 14px;border-radius:4px;font-size:11px;border:1px solid rgba(240,192,64,.3);z-index:20;pointer-events:none;transition:opacity .4s;opacity:0;white-space:nowrap;text-align:center;}
+#teamcount{position:fixed;top:0;right:0;z-index:11;padding:5px 8px;background:rgba(0,0,0,.7);border-radius:0 0 0 6px;font-size:9px;color:#fff;}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px;}
+#ov h1{font-size:24px;color:#f0c040;letter-spacing:3px;text-shadow:0 0 20px #f0c040;text-align:center;}
+.sub{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:2px;text-align:center;}
+input#nameInput{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.25);color:#fff;font-family:monospace;font-size:14px;padding:10px;border-radius:4px;width:220px;text-align:center;}
+.teambtn{border:1px solid;font-family:monospace;font-size:13px;padding:12px 18px;border-radius:4px;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center;}
+.tdef{background:rgba(46,204,113,.15);border-color:rgba(46,204,113,.5);color:#2ecc71;}
+.tatt{background:rgba(231,76,60,.15);border-color:rgba(231,76,60,.5);color:#e74c3c;}
+.teambtn:active{opacity:.7;}
+.teambtn small{font-size:9px;color:rgba(255,255,255,.4);}
+.modebtn{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:#ddd;font-family:monospace;font-size:12px;padding:10px 14px;border-radius:4px;cursor:pointer;text-align:center;}
+.modebtn.active{border-color:#f0c040;background:rgba(240,192,64,.2);color:#f0c040;}
+.modebtn small{display:block;font-size:8px;color:rgba(255,255,255,.4);margin-top:2px;}
+#mc{position:fixed;bottom:0;left:0;right:0;height:280px;display:none;z-index:30;}
+#jw{position:absolute;left:8px;bottom:8px;width:128px;height:128px;touch-action:none;}
+#jb{position:absolute;width:108px;height:108px;top:10px;left:10px;border-radius:50%;background:rgba(255,200,0,.05);border:1.5px solid rgba(255,200,0,.25);}
+#jk{position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,220,100,.9),rgba(160,110,0,.9));border:1px solid rgba(240,192,64,.6);top:50%;left:50%;transform:translate(-50%,-50%);}
+#aw{position:absolute;right:8px;bottom:8px;width:128px;height:128px;touch-action:none;}
+#ab{position:absolute;width:108px;height:108px;top:10px;left:10px;border-radius:50%;background:rgba(46,204,113,.05);border:1.5px solid rgba(46,204,113,.2);}
+#ak{position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(100,220,100,.9),rgba(0,100,20,.9));border:1px solid rgba(46,204,113,.4);top:50%;left:50%;transform:translate(-50%,-50%);}
+#firebtn{position:absolute;right:60px;bottom:150px;width:50px;height:50px;border-radius:50%;background:rgba(180,0,0,.75);border:2.5px solid rgba(255,50,50,.85);display:flex;align-items:center;justify-content:center;font-size:19px;touch-action:none;}
+#actbtn{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;background:rgba(240,192,64,.25);border:2px solid rgba(240,192,64,.7);display:flex;align-items:center;justify-content:center;font-size:9px;color:#f0c040;text-align:center;touch-action:none;line-height:1.2;}
+#kbtn{position:absolute;right:118px;bottom:150px;width:44px;height:44px;border-radius:50%;background:rgba(0,110,0,.65);border:2px solid rgba(80,255,80,.65);display:flex;align-items:center;justify-content:center;font-size:18px;touch-action:none;}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="hb"><div class="hl">CAN</div><div class="hv" id="hv-hp">100</div></div>
+  <div class="hb"><div class="hl">SÜRE</div><div class="hv" id="hv-timer">--</div></div>
+  <div class="hb"><div class="hl">BOMBA</div><div class="hv" id="hv-bomb">--</div></div>
+</div>
+<div id="teamcount">🛡 <span id="tc-def">0</span>/7 &nbsp; ⚔ <span id="tc-att">0</span>/5</div>
+<div id="msg"></div>
+
+<div id="ov">
+  <h1>STEALTH-MİSSİON<br>ONLINE</h1>
+  <div class="sub">SALDIRAN vs SAVUNAN</div>
+  <input id="nameInput" placeholder="İsmini yaz..." maxlength="14">
+
+  <div class="sub" style="margin-top:4px;">MOD SEÇ:</div>
+  <div style="display:flex;gap:10px;">
+    <div class="modebtn active" id="modeC4">🧨 MİSYON<br><small>C4 kur/etkisizleştir</small></div>
+    <div class="modebtn" id="modeHack">💻 HACK<br><small>Terminalleri hackle</small></div>
+  </div>
+
+  <div style="display:flex;gap:14px;">
+    <div class="teambtn tdef" id="btnDef">🛡️ SAVUNAN<br><small id="defCount">0/7</small></div>
+    <div class="teambtn tatt" id="btnAtt">⚔️ SALDIRAN<br><small id="attCount">0/5</small></div>
+  </div>
+  <div class="sub" style="margin-top:6px;">Bağlantı: <span id="connStatus">bağlanıyor...</span></div>
+</div>
+
+<div id="mc">
+  <div id="jw"><div id="jb"></div><div id="jk"></div></div>
+  <div id="aw"><div id="ab"></div><div id="ak"></div></div>
+  <div id="actbtn">E<br>ETKİLEŞİM</div>
+  <div id="kbtn">🔪</div>
+  <div id="firebtn">🔥</div>
+</div>
+
+<script>
+var cv=document.getElementById('cv'),cx=cv.getContext('2d');
+cv.width=innerWidth;cv.height=innerHeight;
+addEventListener('resize',function(){cv.width=innerWidth;cv.height=innerHeight;});
+
+var ws=null, myId=null, myTeam=null, joined=false, currentMode='c4';
+var state={phase:'waiting',players:[],bomb:{planted:false},roundTimer:0};
+var mapInfo={w:1400,h:1000,hq:{x:450,y:260,w:500,h:400},rooms:[]};
+var keys={};
+var jDx=0,jDy=0,jActive=false,jId=null;
+var aimAngle=0, aimTid=null;
+var camX=0,camY=0;
+var myX=700,myY=460,myAngle=0,myHp=100,myAlive=true;
+var lastMoveSend=0;
+
+function connect(){
+  if(location.protocol==='file:'||!location.host){
+    document.getElementById('connStatus').textContent='❌ Sunucuya yüklenmedi';
+    showMsg('Bu dosya tek başına çalışmaz! server.js ile birlikte Glitch\'e yüklemen lazım.', 9000);
+    return;
+  }
+  var proto = location.protocol==='https:'?'wss://':'ws://';
+  try{
+    ws = new WebSocket(proto+location.host);
+  }catch(e){
+    document.getElementById('connStatus').textContent='❌ Bağlantı hatası';
+    showMsg('Sunucuya bağlanılamadı', 5000);
+    return;
+  }
+  ws.onopen=function(){ document.getElementById('connStatus').textContent='bağlandı ✅'; };
+  ws.onclose=function(){ document.getElementById('connStatus').textContent='bağlantı koptu ❌'; showMsg('Sunucu bağlantısı koptu, sayfayı yenile'); };
+  ws.onerror=function(){ document.getElementById('connStatus').textContent='❌ bağlantı hatası'; };
+  ws.onmessage=function(ev){
+    var msg;
+    try{ msg=JSON.parse(ev.data); }catch(e){ return; }
+    handleMsg(msg);
+  };
+}
+
+function handleMsg(msg){
+  if(msg.t==='hello'){ updateModeUI(msg.mode); }
+  else if(msg.t==='modeset'){ updateModeUI(msg.mode); showMsg('Mod: '+(msg.mode==='hack'?'HACK':'MİSYON')); }
+  else if(msg.t==='joined'){
+    myId=msg.id; myTeam=msg.team; joined=true;
+    if(msg.mode){ updateModeUI(msg.mode); }
+    if(msg.map){ mapInfo=msg.map; }
+    if(myTeam==='defender'){ myX=mapInfo.hq.x+250; myY=mapInfo.hq.y+250; }
+    else { myX=mapInfo.hq.x-100; myY=mapInfo.hq.y-100; }
+    document.getElementById('ov').style.display='none';
+    document.getElementById('mc').style.display='block';
+    showMsg(myTeam==='defender'?'🛡️ Savunan takımdasın!':'⚔️ Saldıran takımdasın!');
+  }
+  else if(msg.t==='full'){
+    showMsg('Lobi dolu, biraz sonra tekrar dene');
+  }
+  else if(msg.t==='lobby'){
+    document.getElementById('defCount').textContent=msg.defenders+'/'+msg.maxD;
+    document.getElementById('attCount').textContent=msg.attackers+'/'+msg.maxA;
+    document.getElementById('tc-def').textContent=msg.defenders;
+    document.getElementById('tc-att').textContent=msg.attackers;
+  }
+  else if(msg.t==='state'){
+    state=msg;
+    document.getElementById('hv-timer').textContent=msg.roundTimer+'s';
+    if(msg.mode==='hack'){
+      var hackedCount=0;
+      if(msg.hackState){ for(var k in msg.hackState){ if(msg.hackState[k].hacked) hackedCount++; } }
+      document.getElementById('hv-bomb').textContent='💻'+hackedCount+'/3';
+    } else {
+      document.getElementById('hv-bomb').textContent=msg.bomb&&msg.bomb.planted?('💣'+msg.bomb.timer+'s'):'--';
+    }
+    var me=findMe();
+    if(me){ myHp=me.hp; myAlive=me.alive; document.getElementById('hv-hp').textContent=Math.max(0,Math.round(myHp)); }
+  }
+  else if(msg.t==='roundstart'){ showMsg('🎬 TUR BAŞLADI!'); }
+  else if(msg.t==='roundend'){
+    var w = msg.winner==='defender'?'🛡️ SAVUNANLAR KAZANDI':'⚔️ SALDIRANLAR KAZANDI';
+    showMsg(w+' ('+reasonText(msg.reason)+')', 5500);
+  }
+  else if(msg.t==='hit'){ if(msg.targetId===myId){ flashDmg(); } }
+  else if(msg.t==='kill'){
+    if(msg.targetId===myId){ showMsg('☠️ Öldürüldün!'); }
+    else if(msg.shooterId===myId){ showMsg('💀 Etkisiz hale getirdin!'); }
+  }
+  else if(msg.t==='planted'){ showMsg('💣 Bomba '+msg.site+' odasına kuruldu!'); }
+  else if(msg.t==='hacked'){ showMsg('💻 Terminal '+msg.site+' hacklendi!'); }
+  else if(msg.t==='repaired'){ showMsg('✅ Terminal '+msg.site+' onarıldı!'); }
+}
+
+function updateModeUI(m){
+  currentMode=m;
+  document.getElementById('modeC4').classList.toggle('active', m==='c4');
+  document.getElementById('modeHack').classList.toggle('active', m==='hack');
+}
+function setMode(m){
+  if(!ws||ws.readyState!==WebSocket.OPEN) return;
+  ws.send(JSON.stringify({t:'setmode', mode:m}));
+}
+
+function reasonText(r){
+  if(r==='eliminated')return 'eleme';
+  if(r==='time')return 'süre doldu';
+  if(r==='explode')return 'bomba patladı';
+  if(r==='defuse')return 'bomba etkisiz hale getirildi';
+  if(r==='hacked')return 'tüm terminaller hacklendi';
+  return r;
+}
+function findMe(){
+  for(var i=0;i<state.players.length;i++){ if(state.players[i].id===myId) return state.players[i]; }
+  return null;
+}
+
+document.getElementById('btnDef').onclick=function(){ joinTeam('defender'); };
+document.getElementById('btnAtt').onclick=function(){ joinTeam('attacker'); };
+document.getElementById('modeC4').onclick=function(){ setMode('c4'); };
+document.getElementById('modeHack').onclick=function(){ setMode('hack'); };
+function joinTeam(team){
+  if(!ws||ws.readyState!==WebSocket.OPEN){ showMsg('Bağlantı bekleniyor...'); return; }
+  var name=document.getElementById('nameInput').value||'Oyuncu';
+  ws.send(JSON.stringify({t:'join', name:name, team:team}));
+}
+
+addEventListener('keydown',function(e){
+  keys[e.key.toLowerCase()]=true;
+  if(e.key.toLowerCase()==='e') doAction();
+  if(e.key.toLowerCase()==='f') doKnife();
+});
+addEventListener('keyup',function(e){ keys[e.key.toLowerCase()]=false; });
+
+cv.addEventListener('mousemove',function(e){
+  aimAngle=Math.atan2(e.clientY-cv.height/2, e.clientX-cv.width/2);
+});
+cv.addEventListener('mousedown',function(e){ if(e.button===0) startFiring(); });
+cv.addEventListener('mouseup',function(e){ if(e.button===0) stopFiring(); });
+
+function jCtr(el){var r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}
+function clampJ(dx,dy,max){var d=Math.sqrt(dx*dx+dy*dy);if(d>max){dx=dx/d*max;dy=dy/d*max;}return{dx:dx,dy:dy};}
+var jw=document.getElementById('jw'),jk=document.getElementById('jk');
+var aw=document.getElementById('aw'),ak=document.getElementById('ak');
+jw.addEventListener('touchstart',function(e){e.preventDefault();jId=e.changedTouches[0].identifier;jActive=true;},{passive:false});
+jw.addEventListener('touchmove',function(e){e.preventDefault();for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier!==jId)continue;var c=jCtr(jw),rv=clampJ(t.clientX-c.x,t.clientY-c.y,52);jDx=rv.dx/52;jDy=rv.dy/52;jk.style.transform='translate(calc(-50% + '+rv.dx+'px),calc(-50% + '+rv.dy+'px))';}},{passive:false});
+jw.addEventListener('touchend',function(){jActive=false;jId=null;jDx=0;jDy=0;jk.style.transform='translate(-50%,-50%)';},{passive:false});
+jw.addEventListener('touchcancel',function(){jActive=false;jId=null;jDx=0;jDy=0;jk.style.transform='translate(-50%,-50%)';},{passive:false});
+
+aw.addEventListener('touchstart',function(e){e.preventDefault();aimTid=e.changedTouches[0].identifier;},{passive:false});
+aw.addEventListener('touchmove',function(e){e.preventDefault();for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier!==aimTid)continue;var c=jCtr(aw),rv=clampJ(t.clientX-c.x,t.clientY-c.y,52);ak.style.transform='translate(calc(-50% + '+rv.dx+'px),calc(-50% + '+rv.dy+'px))';if(Math.abs(rv.dx)>5||Math.abs(rv.dy)>5){aimAngle=Math.atan2(rv.dy,rv.dx);}}},{passive:false});
+aw.addEventListener('touchend',function(){aimTid=null;ak.style.transform='translate(-50%,-50%)';},{passive:false});
+aw.addEventListener('touchcancel',function(){aimTid=null;ak.style.transform='translate(-50%,-50%)';},{passive:false});
+
+document.getElementById('actbtn').addEventListener('touchstart',function(e){e.preventDefault();doAction();},{passive:false});
+document.getElementById('actbtn').addEventListener('click',doAction);
+document.getElementById('kbtn').addEventListener('touchstart',function(e){e.preventDefault();doKnife();},{passive:false});
+document.getElementById('kbtn').addEventListener('click',doKnife);
+
+var fireBtn=document.getElementById('firebtn');
+fireBtn.addEventListener('touchstart',function(e){e.preventDefault();startFiring();},{passive:false});
+fireBtn.addEventListener('touchend',function(e){e.preventDefault();stopFiring();},{passive:false});
+fireBtn.addEventListener('touchcancel',function(e){e.preventDefault();stopFiring();},{passive:false});
+fireBtn.addEventListener('mousedown',startFiring);
+fireBtn.addEventListener('mouseup',stopFiring);
+fireBtn.addEventListener('mouseleave',stopFiring);
+
+var isMobile=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||innerWidth<700;
+if(isMobile) document.getElementById('mc').style.display='block';
+
+var firing=false, fireTimer=null;
+function startFiring(){
+  if(firing) return;
+  firing=true;
+  doShoot();
+  fireTimer=setInterval(doShoot,180);
+}
+function stopFiring(){
+  firing=false;
+  clearInterval(fireTimer);
+}
+function doShoot(){
+  if(!joined||!myAlive||!ws||ws.readyState!==WebSocket.OPEN) return;
+  ws.send(JSON.stringify({t:'shoot', angle:aimAngle}));
+}
+function doAction(){
+  if(!joined||!myAlive||!ws) return;
+  if(currentMode==='hack'){
+    var hsite=nearestSite();
+    if(!hsite){ showMsg('Terminale git!'); return; }
+    if(myTeam==='attacker'){ ws.send(JSON.stringify({t:'hack', site:hsite})); }
+    else { ws.send(JSON.stringify({t:'repair', site:hsite})); }
+    return;
+  }
+  if(myTeam==='attacker'){
+    var site=nearestSite();
+    if(site) ws.send(JSON.stringify({t:'plant', site:site}));
+    else showMsg('Bomba odasına git!');
+  } else {
+    ws.send(JSON.stringify({t:'defuse'}));
+  }
+}
+function doKnife(){
+  if(!joined||!myAlive||!ws) return;
+  ws.send(JSON.stringify({t:'knife'}));
+}
+function nearestSite(){
+  for(var i=0;i<mapInfo.rooms.length;i++){
+    var r=mapInfo.rooms[i];
+    if(myX>r.x&&myX<r.x+r.w&&myY>r.y&&myY<r.y+r.h) return r.label;
+  }
+  return null;
+}
+
+function update(){
+  if(!joined) return;
+  var dx=0,dy=0;
+  if(jActive){dx=jDx;dy=jDy;}
+  else{
+    if(keys['a']||keys['arrowleft'])dx=-1;
+    if(keys['d']||keys['arrowright'])dx=1;
+    if(keys['w']||keys['arrowup'])dy=-1;
+    if(keys['s']||keys['arrowdown'])dy=1;
+    if(dx&&dy){dx*=.707;dy*=.707;}
+  }
+  if(myAlive&&(dx||dy)){
+    myX=Math.max(10,Math.min(mapInfo.w-10, myX+dx*3.2));
+    myY=Math.max(10,Math.min(mapInfo.h-10, myY+dy*3.2));
+  }
+  myAngle=aimAngle;
+
+  var now=Date.now();
+  if(ws&&ws.readyState===WebSocket.OPEN&&now-lastMoveSend>50){
+    lastMoveSend=now;
+    ws.send(JSON.stringify({t:'move', x:myX, y:myY, angle:myAngle}));
+  }
+
+  camX=Math.max(0,Math.min(mapInfo.w-cv.width, myX-cv.width/2));
+  camY=Math.max(0,Math.min(mapInfo.h-cv.height, myY-cv.height/2));
+}
+
+function render(){
+  cx.fillStyle='#0a0e0a';cx.fillRect(0,0,cv.width,cv.height);
+  cx.save();cx.translate(-camX,-camY);
+
+  cx.strokeStyle='rgba(255,255,255,.03)';cx.lineWidth=1;
+  for(var gx=0;gx<mapInfo.w;gx+=100){cx.beginPath();cx.moveTo(gx,0);cx.lineTo(gx,mapInfo.h);cx.stroke();}
+  for(var gy=0;gy<mapInfo.h;gy+=100){cx.beginPath();cx.moveTo(0,gy);cx.lineTo(mapInfo.w,gy);cx.stroke();}
+
+  var hq=mapInfo.hq;
+  cx.fillStyle='#12180f';cx.fillRect(hq.x,hq.y,hq.w,hq.h);
+  cx.strokeStyle='rgba(255,200,0,.6)';cx.lineWidth=2;cx.strokeRect(hq.x,hq.y,hq.w,hq.h);
+
+  for(var i=0;i<mapInfo.rooms.length;i++){
+    var r=mapInfo.rooms[i];
+    var isHackMode = state.mode==='hack';
+    var siteActive = isHackMode
+      ? (state.hackState && state.hackState[r.label] && state.hackState[r.label].hacked)
+      : (state.bomb && state.bomb.planted && state.bomb.site===r.label);
+    cx.fillStyle=siteActive?'rgba(255,80,0,.15)':'rgba(46,204,113,.06)';
+    cx.fillRect(r.x,r.y,r.w,r.h);
+    cx.strokeStyle=siteActive?'rgba(255,80,0,.7)':'rgba(46,204,113,.35)';
+    cx.lineWidth=1.5;cx.strokeRect(r.x,r.y,r.w,r.h);
+    cx.font='bold 18px monospace';cx.fillStyle=siteActive?'#f80':'rgba(46,204,113,.6)';
+    cx.textAlign='center';cx.fillText(r.label,r.x+r.w/2,r.y+r.h/2+6);
+    if(isHackMode&&siteActive){cx.font='9px monospace';cx.fillStyle='#ff0';cx.fillText('💻 HACKLENDİ',r.x+r.w/2,r.y-8);}
+    if(!isHackMode&&siteActive){cx.font='9px monospace';cx.fillStyle='#ff0';cx.fillText('💣 '+state.bomb.timer+'s',r.x+r.w/2,r.y-8);}
+  }
+
+  if(state.mode==='hack'&&state.hackState){
+    for(var hk in state.hackState){
+      var hs=state.hackState[hk];
+      if(hs.workerId===myId&&hs.progress01<1){
+        cx.fillStyle = hs.workType==='hack' ? 'rgba(240,192,64,.9)' : 'rgba(0,255,120,.9)';
+        cx.fillRect(myX-25,myY-36,50*hs.progress01,5);
+      }
+    }
+  } else {
+    if(state.planting&&state.planting.progress<1){
+      cx.fillStyle='rgba(240,192,64,.9)';cx.fillRect(myX-25,myY-36,50*state.planting.progress,5);
+    }
+    if(state.defusing&&state.defusing.progress<1){
+      cx.fillStyle='rgba(0,255,120,.9)';cx.fillRect(myX-25,myY-36,50*state.defusing.progress,5);
+    }
+  }
+
+  for(var i=0;i<state.players.length;i++){
+    var p=state.players[i];
+    if(!p.alive) continue;
+    var isMe=p.id===myId;
+    var px=isMe?myX:p.x, py=isMe?myY:p.y, pa=isMe?myAngle:p.angle;
+    var col=p.team==='defender'?'#2ecc71':'#e74c3c';
+    cx.save();cx.translate(px,py);cx.rotate(pa);
+    cx.fillStyle=col;cx.beginPath();cx.arc(0,0,10,0,Math.PI*2);cx.fill();
+    cx.strokeStyle='#222';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,0);cx.lineTo(16,0);cx.stroke();
+    cx.restore();
+    cx.font='8px monospace';cx.fillStyle=isMe?'#fff':col;cx.textAlign='center';
+    cx.fillText((isMe?'SEN':p.name)+' '+Math.round(p.hp), px, py-16);
+  }
+
+  cx.restore();
+}
+
+function loop(){ update(); render(); requestAnimationFrame(loop); }
+
+function showMsg(t,d){
+  var el=document.getElementById('msg');
+  el.textContent=t;el.style.opacity='1';
+  clearTimeout(showMsg._tm);
+  showMsg._tm=setTimeout(function(){el.style.opacity='0';},d||2200);
+}
+function flashDmg(){
+  cv.style.filter='brightness(1.3) sepia(1) saturate(4) hue-rotate(-50deg)';
+  setTimeout(function(){cv.style.filter='';},120);
+}
+
+connect();
+loop();
+</script>
+</body>
+</html>
